@@ -193,7 +193,6 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             const urlParams = new URLSearchParams(window.location.search);
-            const username = urlParams.get('user') || 'default';
             const showFavorites = urlParams.get('favorites') === 'true';
             const unclickable = urlParams.get('unclickable') === 'true';
 
@@ -201,23 +200,14 @@
                 document.documentElement.style.setProperty('--cursor-state', 'default');
             }
 
-            if (username === 'default') {
-                // Display default profile
-                const defaultData = {
-                    avatar: 'https://s.ltrbxd.com/static/img/avatar1000.d3d753e6.png',
-                    display_name: 'Letterboxd User',
-                    followers: '0',
-                    following: '0',
-                    films_watched: '0',
-                    this_year: '0',
-                    lists: '0'
-                };
-                displayProfile(defaultData);
-                return;
-            }
-
-            fetch(`https://letterboxd-miniprofile-cors.vercel.app/${username}`)
-                .then(response => response.json())
+            // Data is read from a static profile.json file hosted alongside
+            // this page, instead of a live API call. Regenerate profile.json
+            // by running refresh_profile.py locally and re-committing it.
+            fetch('./profile.json')
+                .then(response => {
+                    if (!response.ok) throw new Error(`Could not load profile.json (${response.status})`);
+                    return response.json();
+                })
                 .then(data => {
                     if (data.error) {
                         document.getElementById("profile").innerHTML = `<p>Error: ${data.error}</p>`;
@@ -227,27 +217,29 @@
                 })
                 .catch(error => {
                     console.error("Fetch failed:", error);
-                    document.getElementById("profile").innerHTML = `<p>Failed to load profile. Please try again.</p>`;
+                    document.getElementById("profile").innerHTML = `<p>Failed to load profile data.</p>`;
                 });
 
             function displayProfile(data) {
+                const username = data.user_url ? data.user_url.replace('https://letterboxd.com/', '').replace(/\/$/, '') : '';
+
                 let profileHTML = `
             <div class="profile-header">
                 <img class="avatar" src="${data.avatar}" alt="Avatar" 
-                    ${!unclickable ? `onclick="window.open('https://letterboxd.com/${username}/', '_blank')"` : ''}>
+                    ${!unclickable ? `onclick="window.open('${data.user_url}', '_blank')"` : ''}>
                 <div class="user-info">
                     <div>
-                        <a href="${!unclickable ? `https://letterboxd.com/${username}/` : 'javascript:void(0)'}" 
+                        <a href="${!unclickable ? data.user_url : 'javascript:void(0)'}" 
                            ${!unclickable ? 'target="_blank"' : ''} 
                            class="username" >
                             ${data.display_name || username}
                         </a>
                     </div>
                     <div class="user-stats">
-                        <a href="${!unclickable ? `https://letterboxd.com/${username}/followers` : 'javascript:void(0)'}" 
+                        <a href="${!unclickable ? `${data.user_url}followers` : 'javascript:void(0)'}" 
                            ${!unclickable ? 'target="_blank"' : ''} >
                            ${data.followers || '0'} followers</a>,
-                        <a href="${!unclickable ? `https://letterboxd.com/${username}/following` : 'javascript:void(0)'}" 
+                        <a href="${!unclickable ? `${data.user_url}following` : 'javascript:void(0)'}" 
                            ${!unclickable ? 'target="_blank"' : ''} >
                            ${data.following || '0'} following</a>
                     </div>
@@ -255,7 +247,7 @@
             </div>
             <div class="column">
                 <div class="stat-column">
-                    <a href="${!unclickable ? `https://letterboxd.com/${username}/films` : '#'}" 
+                    <a href="${!unclickable ? `${data.user_url}films` : '#'}" 
                        ${!unclickable ? 'target="_blank"' : ''} 
                        ${unclickable ? 'style="pointer-events: none;"' : ''}>
                         <div class="stat-number">${data.films_watched}</div>
@@ -263,7 +255,7 @@
                     </a>
                 </div>
                 <div class="stat-column">
-                    <a href="${!unclickable ? `https://letterboxd.com/${username}/films/diary/for/2025` : '#'}" 
+                    <a href="${!unclickable ? `${data.user_url}films/diary/for/2026` : '#'}" 
                        ${!unclickable ? 'target="_blank"' : ''} 
                        ${unclickable ? 'style="pointer-events: none;"' : ''}>
                         <div class="stat-number">${data.this_year}</div>
@@ -271,7 +263,7 @@
                     </a>
                 </div>
                 <div class="stat-column">
-                    <a href="${!unclickable ? `https://letterboxd.com/${username}/lists` : '#'}" 
+                    <a href="${!unclickable ? `${data.user_url}lists` : '#'}" 
                        ${!unclickable ? 'target="_blank"' : ''} 
                        ${unclickable ? 'style="pointer-events: none;"' : ''}>
                         <div class="stat-number">${data.lists}</div>

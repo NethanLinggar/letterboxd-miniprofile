@@ -1,0 +1,32 @@
+{
+  "avatar": "https://a.ltrbxd.com/resized/avatar/upload/2/3/3/0/2/8/2/shard/avtr-0-220-0-220-crop.jpg?v=139c11d5a0",
+  "display_name": "smeggy",
+  "user_url": "https://letterboxd.com/smeggy/",
+  "films_watched": 525,
+  "this_year": 19,
+  "lists": 1,
+  "following": 36,
+  "followers": 28,
+  "favorites": [
+    {
+      "name": "The Batman (2022)",
+      "slug": "the-batman",
+      "poster": "https://image.tmdb.org/t/p/w500/74xTEgt7R36Fpooo50r9T25onhq.jpg"
+    },
+    {
+      "name": "Interstellar (2014)",
+      "slug": "interstellar",
+      "poster": "https://image.tmdb.org/t/p/w500/yQvGrMoipbRoddT0ZR8tPoR7NfX.jpg"
+    },
+    {
+      "name": "Speed Racer (2008)",
+      "slug": "speed-racer",
+      "poster": "https://image.tmdb.org/t/p/w500/fxRIpx9Op9h71q3tvuabx4GryyP.jpg"
+    },
+    {
+      "name": "Everything Everywhere All at Once (2022)",
+      "slug": "everything-everywhere-all-at-once",
+      "poster": "https://image.tmdb.org/t/p/w500/u68AjlvlutfEIcpmbYpKcdi09ut.jpg"
+    }
+  ]
+}
